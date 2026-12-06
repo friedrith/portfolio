@@ -170,6 +170,48 @@ export const projects: Project[] = [
     stack: ["Rust", "TypeScript", "React", "Tailwind CSS", "Git", "CLI"],
   },
   {
+    slug: "zeph",
+    name: "Zeph",
+    tagline: "What Warp should have been.",
+    summary:
+      "A fast, light macOS terminal built on Ghostty's engine, with a hotkey window, tabs in a sidebar and a command line you can click and edit.",
+    role: "Creator · Open source",
+    year: "2026 —",
+    url: "https://zeph.interaction-dynamics.io",
+    repo: "https://github.com/interaction-dynamics/terminal",
+    cover: {
+      src: "/assets/projects/zeph/cover.webp",
+      alt: "Zeph terminal window: tabs in a sidebar, three commands with their folder, branch, exit status and duration, and the input box at the bottom.",
+    },
+    problem:
+      "Warp has the right layout and look, but its extras (AI, cloud, sign-in, blocks) make it heavy and slow. Ghostty is fast but plain, and its prompt barely works with the mouse.",
+    approach: [
+      {
+        title: "Ghostty's engine",
+        body: "Escape codes, screen state and the Metal renderer come from libghostty, wrapped in a native Swift and AppKit app, so drawing stays on the GPU and the app stays small.",
+      },
+      {
+        title: "Fast because of what it leaves out",
+        body: "No account, no telemetry, no AI by default, no plugins and no background work: idle means idle. Every feature is measured against a performance budget before it ships, and if typing gets slower it does not ship.",
+      },
+      {
+        title: "Smart input",
+        body: "The command line is a real text box pinned to the bottom: click to move the cursor, drag to select, undo. Suggestions are learned from local history in SQLite, ranked for the current folder, with paths, git branches and package scripts from Fig's open-source specs.",
+      },
+      {
+        title: "Hotkey window and one-click updates",
+        body: "⌘⇧\\ drops Zeph over any app, on every Space. Each merge publishes a GitHub release, and a banner installs it and relaunches in one click.",
+      },
+    ],
+    // TODO: replace with usage numbers (downloads, GitHub stars).
+    results: [
+      { value: "0", label: "accounts, telemetry or background work" },
+      { value: "Metal", label: "GPU rendering through libghostty" },
+      { value: "MIT", label: "free and open source" },
+    ],
+    stack: ["Swift", "AppKit", "libghostty", "Metal", "SQLite", "JavaScriptCore", "Next.js", "Bun"],
+  },
+  {
     slug: "design-system-hub",
     name: "Design System Hub",
     tagline: "A zero-config home for your design system.",
