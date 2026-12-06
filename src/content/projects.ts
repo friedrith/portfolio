@@ -184,7 +184,7 @@ export const projects: Project[] = [
       alt: "Zeph terminal window: tabs in a sidebar, three commands with their folder, branch, exit status and duration, and the input box at the bottom.",
     },
     problem:
-      "Warp has the right layout and look, but its extras (AI, cloud, sign-in, blocks) make it heavy and slow. Ghostty is fast but plain, and its prompt barely works with the mouse.",
+      "Warp has the right layout and look, but it is heavy: its extras (AI, cloud, sign-in, blocks) make it use far too much memory. Ghostty is fast but plain, and its prompt barely works with the mouse.",
     approach: [
       {
         title: "Ghostty's engine",
