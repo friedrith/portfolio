@@ -72,9 +72,9 @@ export const projects: Project[] = [
     ],
     // TODO: replace with usage numbers (couples, guests, replies, search traffic).
     results: [
-      { value: "60+", label: "animations specified one by one" },
-      { value: "3", label: "locales, right-to-left scripts included" },
-      { value: "llms.txt", label: "and JSON-LD for AI answer engines" },
+      { value: "30", label: "languages guests can read their invitation in" },
+      { value: "63", label: "animations, each frame-checked for regressions" },
+      { value: "21", label: "animated templates" },
     ],
     stack: [
       "Next.js",
@@ -163,8 +163,8 @@ export const projects: Project[] = [
       },
     ],
     results: [
-      { value: "Rust", label: "single fast binary" },
-      { value: "npm · crates", label: "published as features-cli" },
+      { value: "19.8k", label: "downloads on npm and crates.io" },
+      { value: "61", label: "releases shipped in 14 months" },
       { value: "20", label: "languages recognized for annotations" },
     ],
     stack: ["Rust", "TypeScript", "React", "Tailwind CSS", "Git", "CLI"],
@@ -203,11 +203,10 @@ export const projects: Project[] = [
         body: "⌘⇧\\ drops Zeph over any app, on every Space. Each merge publishes a GitHub release, and a banner installs it and relaunches in one click.",
       },
     ],
-    // TODO: replace with usage numbers (downloads, GitHub stars).
     results: [
-      { value: "0", label: "accounts, telemetry or background work" },
-      { value: "Metal", label: "GPU rendering through libghostty" },
-      { value: "MIT", label: "free and open source" },
+      { value: "18 MB", label: "app size, against 464 MB for Warp" },
+      { value: "9 days", label: "from first commit to public release" },
+      { value: "0", label: "dependencies besides libghostty" },
     ],
     stack: ["Swift", "AppKit", "libghostty", "Metal", "SQLite", "JavaScriptCore", "Next.js", "Bun"],
   },
@@ -270,10 +269,9 @@ export const projects: Project[] = [
       },
     ],
     results: [
-      { value: "0", label: "config to start" },
-      { value: "Figma", label: "sync built in" },
-      // TODO: GitHub stars / users.
-      { value: "OSS", label: "MIT, built in public" },
+      { value: "7", label: "React component patterns found, zero config" },
+      { value: "96", label: "unit tests on the Figma and React parsers" },
+      { value: "5 months", label: "from first commit to Figma sync" },
     ],
     stack: ["TypeScript", "React", "Tailwind CSS", "Figma API", "Bun"],
   },
@@ -340,7 +338,7 @@ export const projects: Project[] = [
     results: [
       { value: "200", label: "students using it" },
       { value: "60%", label: "of flagged errors fixed by students" },
-      { value: "0", label: "answers given away" },
+      { value: "84.5%", label: "of flagged mistakes are real ones" },
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Azure Vision", "Gemini"],
   },
@@ -471,9 +469,9 @@ export const projects: Project[] = [
       },
     ],
     results: [
-      { value: "4", label: "tracks: craft, engineering, UX, productivity" },
-      { value: "Free", label: "open to everyone" },
-      { value: "Open", label: "feedback through GitHub issues" },
+      { value: "24", label: "best-practice pages across 4 tracks" },
+      { value: "13k+", label: "words of curated guidance, free" },
+      { value: "100", label: "Lighthouse accessibility and SEO scores" },
     ],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Technical writing"],
   },
@@ -508,11 +506,10 @@ export const projects: Project[] = [
         body: "Films, stills and texts live in Sanity, so a new film goes online without a developer, and Next.js serves the stills resized for each screen.",
       },
     ],
-    // TODO: replace with visit or contact numbers.
     results: [
       { value: "7", label: "short films, 2016 to 2025" },
-      { value: "1 click", label: "from a still to the film" },
-      { value: "CMS", label: "edited by the director, no developer needed" },
+      { value: "72 min", label: "of film, one click from each still" },
+      { value: "100", label: "Lighthouse score on desktop, all 4 categories" },
     ],
     stack: ["Next.js", "React", "Tailwind CSS", "shadcn/ui", "Sanity", "Vimeo", "Vercel"],
   },
