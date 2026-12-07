@@ -211,6 +211,59 @@ export const projects: Project[] = [
     stack: ["Swift", "AppKit", "libghostty", "Metal", "SQLite", "JavaScriptCore", "Next.js", "Bun"],
   },
   {
+    slug: "life-productivity",
+    name: "Life Productivity",
+    tagline: "Every chore in one app, and in your Claude.",
+    summary:
+      "Recipes, groceries, meal plans, to-dos, wallet cards, trips and a journal in one offline-first iPhone app, also served as a Claude Connector so every conversation can read and change them.",
+    role: "Creator · Side project",
+    year: "2026 —",
+    url: "https://life-productivity.interaction-dynamics.io",
+    // TODO: add the repo once it is public.
+    cover: {
+      src: "/assets/projects/life-productivity/cover.webp",
+      alt: "Life Productivity landing page: the headline “Every chore in one app. Done in less time.” next to three iPhones showing the tasks, the summary of the day and the grocery list.",
+    },
+    problem:
+      "Recipes live in one app, the grocery list in another, loyalty cards in a drawer and trip budgets in a spreadsheet. None of them sort anything for you, and none of them can be reached from Claude, where more and more of the planning already happens.",
+    approach: [
+      {
+        title: "A Claude Connector first",
+        body: "The Next.js app serves a remote MCP server with OAuth through Better Auth. Claude on the web, desktop, mobile or in Claude Code can save a recipe, plan the week or log a trip expense, and recipes show up as MCP Apps widgets inside the conversation.",
+      },
+      {
+        title: "Offline-first iPhone app",
+        body: "A SwiftUI app saves every change on the phone and queues it until the server confirms, so the grocery list works in a basement shop and the boarding pass works in airplane mode. An in-app assistant runs on the Claude API, by voice, with conversations kept on the device.",
+      },
+      {
+        title: "It does the sorting",
+        body: "Groceries follow the aisle order of the shop you are in, learned from the order you tick them off. A recipe becomes a scaled shopping list in one tap, and cooking mode turns “simmer 20 minutes” into a timer on the Lock Screen and in the Dynamic Island.",
+      },
+      {
+        title: "On the Lock Screen when you need it",
+        body: "Scanning a boarding pass fills in the flight from its barcode. Cards go to Apple Wallet as passes signed by the server, with a reminder before boarding and when you walk into the shop.",
+      },
+    ],
+    // TODO: replace with usage numbers (users, recipes saved, Claude tool calls).
+    results: [
+      { value: "51", label: "tools Claude can call through the Connector" },
+      { value: "4 weeks", label: "from first commit to the iPhone app on TestFlight" },
+      { value: "72", label: "decision records behind the architecture" },
+    ],
+    stack: [
+      "Swift",
+      "SwiftUI",
+      "Next.js",
+      "TypeScript",
+      "MCP",
+      "Claude API",
+      "Better Auth",
+      "Drizzle",
+      "Neon",
+      "Vercel",
+    ],
+  },
+  {
     slug: "design-system-hub",
     name: "Design System Hub",
     tagline: "A zero-config home for your design system.",
