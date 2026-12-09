@@ -1,11 +1,17 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { processSteps } from "@/content/services";
+import type { ProcessStep } from "@/content/services";
 import { Keycap } from "@/ui/Keycap";
 
 /** The freelance process as tabs: pick a phase to see what happens and what you get. */
-export function ProcessTabs() {
+export function ProcessTabs({
+  steps: processSteps,
+  label,
+}: {
+  steps: ProcessStep[];
+  label: string;
+}) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
@@ -42,7 +48,7 @@ export function ProcessTabs() {
     <div data-reveal className="mx-auto mt-10 max-w-xl">
       <div
         role="tablist"
-        aria-label="Process"
+        aria-label={label}
         onKeyDown={onKeyDown}
         className="mx-auto flex w-fit flex-wrap justify-center gap-1 rounded-2xl border border-line bg-surface/70 p-1"
       >

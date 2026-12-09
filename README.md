@@ -18,7 +18,8 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`fea
 
 ```
 src/          all source code (`@/*` → `src/*`)
-  app/        routes: /, /for/[audience], /projects/[slug], /blog, /skills, sitemap, robots, OG image
+  app/        routes under [lang]: /, /for/[audience], /projects/[slug], /blog, /skills, OG image; sitemap, robots
+  i18n/       locales, proxy helpers, LocaleProvider, LocaleLink, the EN · FR switch
   content/    typed content, one file per domain (profile, audiences, projects, skills…)
   features/   one folder per feature
     audience/   hire · freelance · learn switch, client store, section ordering
@@ -33,7 +34,15 @@ src/          all source code (`@/*` → `src/*`)
 
 ## How it works
 
-- **Audiences**: `/?for=hire|build|follow` is rewritten (`next.config.ts`) to the prerendered
+- **Languages**: English at the root (`/projects`), French under `/fr` (`/fr/projects`). Every
+  route lives in `src/app/[lang]`; `src/proxy.ts` rewrites root URLs to `/en/…` and sends a visitor
+  to `/fr` when their `NEXT_LOCALE` cookie (set by the EN · FR switch in the header) or, failing
+  that, their browser's `Accept-Language` prefers French. Copy is per locale: `Localized<T>` records
+  in `src/content/*.ts`, French case studies in `src/content/projects.fr.ts`, interface strings in
+  `src/content/ui.en.ts` / `ui.fr.ts`. Server Components read the locale with `getLocale()`
+  (`src/i18n/server.ts`), Client Components with `useLocale()`; internal links go through
+  `LocaleLink`. Articles and talks stay in English.
+- **Audiences**: `/?for=hire|build|follow` is rewritten (`src/proxy.ts`) to the prerendered
   `/for/[audience]`, so every variant is static HTML. On the client, switching (click or keys 1–3)
   updates a small store (`src/features/audience/audience-store.ts`) and the URL; `SectionStack`
   reorders the server-rendered sections. Pitch, CTA and order live in `src/content/audiences.ts`.
@@ -55,7 +64,7 @@ Design tokens live in `src/app/globals.css` (`@theme`), motion tokens in `src/li
 | --------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `portrait-cutout.png`       | AI-enhanced B&W portrait, transparent background, 4:5, ≥ 2000 px tall | set `profile.portrait` in `src/content/profile.ts`, adjust `src/lib/portrait.ts` so colliders hug the outline |
 | `thibault-friedrich-cv.pdf` | CV                                                                    | —                                                                                                             |
-| `projects/<slug>/…`         | screen recordings / mockups per case study                            | replace the placeholder block in `src/app/projects/[slug]/page.tsx`                                           |
+| `projects/<slug>/…`         | screen recordings / mockups per case study                            | replace the placeholder block in `src/app/[lang]/projects/[slug]/page.tsx`                                    |
 | `models/*.glb` (optional)   | real models to replace the procedural ones                            | load with drei `useGLTF`, compress with gltf.report                                                           |
 
 Content placeholders are marked `TODO` in `src/content/` (email, booking link, channel URLs, La Loupe

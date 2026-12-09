@@ -1,18 +1,6 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  // `/?for=build` stays the shareable URL; it serves the prerendered `/for/build`.
-  async rewrites() {
-    return {
-      beforeFiles: [
-        {
-          source: "/",
-          has: [{ type: "query", key: "for", value: "(?<audience>hire|build|follow)" }],
-          destination: "/for/:audience",
-        },
-      ],
-    };
-  },
-};
+// Locale routing and the `/?for=` audience URLs are handled in `src/proxy.ts`.
+const nextConfig: NextConfig = {};
 
 export default nextConfig;

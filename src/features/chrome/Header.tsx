@@ -1,20 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-
-const NAV = [
-  { href: "/projects", label: "Projects" },
-  { href: "/skills", label: "Skills" },
-  { href: "/blog", label: "Writing & Talks" },
-];
+import { LanguageSwitch } from "@/i18n/LanguageSwitch";
+import { LocaleLink as Link } from "@/i18n/LocaleLink";
+import { useUi } from "@/i18n/LocaleProvider";
 
 /**
  * Minimal header after gravity-design.de: a lowercase wordmark on the left,
  * a few quiet capitalized text links on the right. It only gains a soft backdrop once the
- * page scrolls, so the hero stays clean.
+ * page scrolls, so the hero stays clean. The language switch sits in the top-right corner.
  */
 export function Header() {
+  const t = useUi().header;
+  const nav = [
+    { href: "/projects", label: t.projects },
+    { href: "/skills", label: t.skills },
+    { href: "/blog", label: t.blog },
+  ];
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -34,24 +36,27 @@ export function Header() {
         <Link
           href="/"
           className="text-lg font-semibold tracking-tight text-accent lowercase"
-          aria-label="Thibault Friedrich, home"
+          aria-label={t.home}
         >
           thibault<span className="text-white/50">.</span>
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-6 text-sm">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="hidden text-white/55 transition-colors hover:text-fg md:inline"
-            >
-              {item.label}
+        <div className="flex items-center gap-5 sm:gap-6">
+          <nav aria-label={t.main} className="flex items-center gap-6 text-sm">
+            {nav.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="hidden text-white/55 transition-colors hover:text-fg md:inline"
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link href="/#contact" className="text-fg transition-colors hover:text-accent">
+              {t.contact}
             </Link>
-          ))}
-          <Link href="/#contact" className="text-fg transition-colors hover:text-accent">
-            Contact
-          </Link>
-        </nav>
+          </nav>
+          <LanguageSwitch />
+        </div>
       </div>
     </header>
   );

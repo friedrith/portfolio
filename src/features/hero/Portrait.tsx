@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { profile } from "@/content/profile";
+import { getUi } from "@/i18n/server";
 import { PORTRAIT_ID, PORTRAIT_VIEWBOX, silhouette } from "@/lib/portrait";
 
 /**
@@ -7,7 +8,8 @@ import { PORTRAIT_ID, PORTRAIT_VIEWBOX, silhouette } from "@/lib/portrait";
  * Without a photo, a lit silhouette with the same proportions stands in
  * (the physics colliders read the same numbers).
  */
-export function Portrait() {
+export async function Portrait() {
+  const t = await getUi();
   const { width, height } = PORTRAIT_VIEWBOX;
   const { head, shoulders, torso } = silhouette;
   return (
@@ -16,12 +18,12 @@ export function Portrait() {
       data-hero-portrait
       className="absolute bottom-0 left-1/2 aspect-[400/570] h-[min(88vh,140vw)] -translate-x-1/2"
     >
-      {profile.portrait ? (
+      {profile.en.portrait ? (
         <img
-          src={profile.portrait}
+          src={profile.en.portrait}
           srcSet="/assets/portrait-1024.webp 719w, /assets/portrait.webp 1437w"
           sizes="min(62vh, 98vw)"
-          alt={profile.name}
+          alt={profile.en.name}
           width={1437}
           height={2048}
           fetchPriority="high"
@@ -32,7 +34,7 @@ export function Portrait() {
           viewBox={`0 0 ${width} ${height}`}
           className="size-full"
           role="img"
-          aria-label="Portrait placeholder"
+          aria-label={t.hero.portraitPlaceholder}
         >
           <defs>
             <radialGradient id="pf-fill" cx="35%" cy="25%" r="80%">

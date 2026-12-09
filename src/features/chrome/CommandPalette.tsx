@@ -4,9 +4,13 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AUDIENCES, audiences } from "@/content/audiences";
 import { profile } from "@/content/profile";
-import { projectHref, projects } from "@/content/projects";
+import { projectHref } from "@/content/projects";
 import { liveSocials } from "@/content/socials";
+import type { Project } from "@/content/types";
 import { audienceHref, setAudience } from "@/features/audience/audience-store";
+import { LOCALES, LOCALE_SWITCH_LABELS, localizeHref } from "@/i18n/config";
+import { useSwitchLocale } from "@/i18n/LanguageSwitch";
+import { useLocale, useUi } from "@/i18n/LocaleProvider";
 import { Dialog } from "@/ui/Dialog";
 import { Keycap } from "@/ui/Keycap";
 import { PALETTE_EVENT } from "./palette-events";
@@ -14,8 +18,15 @@ import { PALETTE_EVENT } from "./palette-events";
 type Action = { id: string; group: string; label: string; hint?: string; run: () => void };
 
 /** Raycast-style ⌘K palette: the keyboard-first way through the whole site. */
-export function CommandPalette() {
+export function CommandPalette({
+  projects,
+}: {
+  projects: Pick<Project, "slug" | "name" | "tagline">[];
+}) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useUi().palette;
+  const switchLocale = useSwitchLocale();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -23,55 +34,63 @@ export function CommandPalette() {
   const listId = useId();
 
   const actions = useMemo<Action[]>(() => {
-    const go = (href: string) => () => router.push(href);
+    const go = (href: string) => () => router.push(localizeHref(href, locale));
+    const me = profile[locale];
+    const g = t.groups;
     return [
-      { id: "home", group: "Navigate", label: "Home", run: go("/") },
-      { id: "projects", group: "Navigate", label: "Projects", run: go("/#projects") },
-      { id: "all-projects", group: "Navigate", label: "All projects", run: go("/projects") },
-      { id: "experience", group: "Navigate", label: "Experience", run: go("/#experience") },
-      { id: "skills", group: "Navigate", label: "Skills star map", run: go("/skills") },
-      { id: "blog", group: "Navigate", label: "Writing & talks", run: go("/blog") },
-      { id: "contact", group: "Navigate", label: "Contact", run: go("/#contact") },
+      { id: "home", group: g.navigate, label: t.home, run: go("/") },
+      { id: "projects", group: g.navigate, label: t.projects, run: go("/#projects") },
+      { id: "all-projects", group: g.navigate, label: t.allProjects, run: go("/projects") },
+      { id: "experience", group: g.navigate, label: t.experience, run: go("/#experience") },
+      { id: "skills", group: g.navigate, label: t.skills, run: go("/skills") },
+      { id: "blog", group: g.navigate, label: t.blog, run: go("/blog") },
+      { id: "contact", group: g.navigate, label: t.contact, run: go("/#contact") },
       ...projects.map((p) => ({
         id: `p-${p.slug}`,
-        group: "Projects",
+        group: g.projects,
         label: p.name,
         hint: p.tagline,
         run: go(projectHref(p.slug)),
       })),
       ...AUDIENCES.map((a) => ({
         id: `audience-${a}`,
-        group: "View the site as",
-        label: audiences[a].title,
-        hint: audiences[a].description,
+        group: g.audience,
+        label: audiences[locale][a].title,
+        hint: audiences[locale][a].description,
         run: () => {
           setAudience(a);
-          router.push(audienceHref(a));
+          router.push(localizeHref(audienceHref(a), locale));
         },
       })),
       {
         id: "email",
-        group: "Actions",
-        label: "Copy email",
-        hint: profile.email,
+        group: g.actions,
+        label: t.copyEmail,
+        hint: me.email,
         run: () => {
-          void navigator.clipboard?.writeText(profile.email).then(() => setToast("Email copied"));
+          void navigator.clipboard?.writeText(me.email).then(() => setToast(t.emailCopied));
         },
       },
       {
         id: "cv",
-        group: "Actions",
-        label: "Download CV",
-        run: () => window.open(profile.cv, "_blank"),
+        group: g.actions,
+        label: t.downloadCv,
+        run: () => window.open(me.cv, "_blank"),
       },
+      ...LOCALES.filter((l) => l !== locale).map((l) => ({
+        id: `locale-${l}`,
+        group: g.language,
+        label: LOCALE_SWITCH_LABELS[l],
+        run: () => switchLocale(l),
+      })),
       ...liveSocials.map((s) => ({
         id: `s-${s.id}`,
-        group: "Socials",
-        label: `Open ${s.label}`,
+        group: g.socials,
+        label: t.open(s.label),
         run: () => window.open(s.href, "_blank", "noopener"),
       })),
     ];
-  }, [router]);
+  }, [router, locale, t, projects, switchLocale]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -132,7 +151,7 @@ export function CommandPalette() {
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        label="Command palette"
+        label={t.label}
         className="mx-auto mt-[14vh] max-w-xl"
       >
         <div className="overflow-hidden rounded-2xl border border-line-strong bg-surface/95 shadow-2xl shadow-black/60">
@@ -146,7 +165,7 @@ export function CommandPalette() {
               aria-expanded
               aria-controls={listId}
               aria-activedescendant={filtered.length ? optionId(active) : undefined}
-              aria-label="Search commands"
+              aria-label={t.search}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -164,7 +183,7 @@ export function CommandPalette() {
                   run(filtered[active]);
                 }
               }}
-              placeholder="Search projects, pages, actions…"
+              placeholder={t.placeholder}
               className="h-14 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-faint"
             />
             <Keycap>esc</Keycap>
@@ -204,7 +223,7 @@ export function CommandPalette() {
               </div>
             ))}
             {filtered.length === 0 && (
-              <p className="px-3 py-6 text-center text-sm text-faint">No results</p>
+              <p className="px-3 py-6 text-center text-sm text-faint">{t.empty}</p>
             )}
           </div>
         </div>

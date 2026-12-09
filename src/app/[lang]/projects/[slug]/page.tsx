@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projectHref, projects } from "@/content/projects";
 import type { UxDesign } from "@/content/types";
+import { ui, type Ui } from "@/content/ui";
+import { hasLocale } from "@/i18n/config";
+import { LocaleLink as Link } from "@/i18n/LocaleLink";
+import { alternates, getLocale } from "@/i18n/server";
 import { SocialIcon } from "@/ui/SocialIcon";
 
 export const dynamicParams = false;
@@ -11,38 +14,43 @@ export const dynamicParams = false;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+  return projects.en.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
   params,
-}: PageProps<"/projects/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+}: PageProps<"/[lang]/projects/[slug]">): Promise<Metadata> {
+  const { lang, slug } = await params;
+  const locale = hasLocale(lang) ? lang : "en";
+  const project = projects[locale].find((p) => p.slug === slug);
   if (!project) return {};
   return {
     title: project.name,
     description: project.summary,
-    alternates: { canonical: projectHref(slug) },
+    alternates: alternates(projectHref(slug), locale),
   };
 }
 
-export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+export default async function ProjectPage({ params }: PageProps<"/[lang]/projects/[slug]">) {
   const { slug } = await params;
-  const index = projects.findIndex((p) => p.slug === slug);
+  const locale = await getLocale();
+  const t = ui[locale].projectPage;
+  const list = projects[locale];
+  const index = list.findIndex((p) => p.slug === slug);
   if (index === -1) notFound();
-  const project = projects[index];
-  const next = projects[(index + 1) % projects.length];
+  const project = list[index];
+  const next = list[(index + 1) % list.length];
+  const c = t.chapters;
 
   const chapters: { title: string; body: React.ReactNode }[] = [
     {
-      title: "Problem",
+      title: c.problem,
       body: <p className="text-xl leading-relaxed text-fg/90">{project.problem}</p>,
     },
     ...(project.motivation
       ? [
           {
-            title: "Why",
+            title: c.why,
             body: (
               <div className="grid gap-5">
                 {project.motivation.map((p) => (
@@ -55,9 +63,9 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           },
         ]
       : []),
-    ...(project.ux ? [{ title: "UX design", body: <UxDesignChapter ux={project.ux} /> }] : []),
+    ...(project.ux ? [{ title: c.ux, body: <UxDesignChapter ux={project.ux} t={t} /> }] : []),
     {
-      title: "Approach",
+      title: c.approach,
       body: (
         <ul className="grid gap-8">
           {project.approach.map((a) => (
@@ -72,7 +80,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
     ...(project.screens
       ? [
           {
-            title: "Screens",
+            title: c.screens,
             body: (
               <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6">
                 {project.screens.map((s) => (
@@ -100,7 +108,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
     ...(project.build
       ? [
           {
-            title: "How it's built",
+            title: c.build,
             body: (
               <ul className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
                 {project.build.map((b) => (
@@ -117,7 +125,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
     ...(project.benefits
       ? [
           {
-            title: "For a similar product",
+            title: c.benefits,
             body: (
               <ul className="grid gap-8">
                 {project.benefits.map((b) => (
@@ -132,7 +140,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         ]
       : []),
     {
-      title: "Results",
+      title: c.results,
       body: (
         <dl className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
           {project.results.map((r) => (
@@ -145,7 +153,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       ),
     },
     {
-      title: "Stack",
+      title: c.stack,
       body: (
         <ul className="flex flex-wrap gap-2">
           {project.stack.map((s) => (
@@ -164,7 +172,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   return (
     <article className="relative z-20 mx-auto max-w-[1100px] px-4 pt-40 pb-24 sm:px-8">
       <Link href="/projects" className="font-mono text-xs text-muted hover:text-fg">
-        <span aria-hidden>← </span>All projects
+        <span aria-hidden>← </span>
+        {t.all}
       </Link>
       <p className="mt-12 flex gap-3 font-mono text-xs text-muted">
         <span className="text-accent" aria-hidden>
@@ -232,7 +241,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       </div>
 
       <Link href={projectHref(next.slug)} className="group mt-32 block border-t border-line pt-10">
-        <span className="font-mono text-xs text-muted">Next project</span>
+        <span className="font-mono text-xs text-muted">{t.next}</span>
         <span className="mt-2 flex items-center justify-between text-4xl font-semibold tracking-[-0.03em] sm:text-6xl">
           {next.name}
           <span className="text-muted transition-transform group-hover:translate-x-2" aria-hidden>
@@ -267,20 +276,20 @@ function Chapter({
 }
 
 /** Users, the methods used at each phase of the UX process, and the principles they produced. */
-function UxDesignChapter({ ux }: { ux: UxDesign }) {
+function UxDesignChapter({ ux, t }: { ux: UxDesign; t: Ui["projectPage"] }) {
   return (
     <div className="grid gap-10">
       <div>
-        <h3 className="font-mono text-xs tracking-wider text-muted uppercase">Users</h3>
+        <h3 className="font-mono text-xs tracking-wider text-muted uppercase">{t.users}</h3>
         <p className="mt-3 text-xl leading-relaxed text-fg/90">{ux.users}</p>
       </div>
       <div>
-        <h3 className="font-mono text-xs tracking-wider text-muted uppercase">Methodology</h3>
+        <h3 className="font-mono text-xs tracking-wider text-muted uppercase">{t.methodology}</h3>
         <ol className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
           {ux.methods.map((m, i) => (
             <li key={m.name} className="bg-bg p-6 sm:p-8">
               <p className="font-mono text-[11px] tracking-[var(--tracking-label)] text-accent uppercase">
-                {pad(i + 1)} · {m.phase}
+                {pad(i + 1)} · {t.phases[m.phase]}
               </p>
               <h4 className="mt-3 text-lg font-semibold tracking-tight">{m.name}</h4>
               <p className="mt-2 leading-relaxed text-muted">{m.body}</p>
@@ -289,7 +298,7 @@ function UxDesignChapter({ ux }: { ux: UxDesign }) {
         </ol>
       </div>
       <div>
-        <h3 className="font-mono text-xs tracking-wider text-muted uppercase">Design principles</h3>
+        <h3 className="font-mono text-xs tracking-wider text-muted uppercase">{t.principles}</h3>
         <ul className="mt-4 grid gap-3">
           {ux.principles.map((p) => (
             <li key={p} className="flex gap-3 text-lg leading-snug">

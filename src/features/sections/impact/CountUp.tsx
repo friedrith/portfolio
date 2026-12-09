@@ -1,13 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Locale } from "@/i18n/config";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /**
  * Renders the final value on the server (no "0" without JS), then counts up
  * from zero the first time it scrolls into view.
  */
-export function CountUp({ value, decimals }: { value: number; decimals: number }) {
+export function CountUp({
+  value,
+  decimals,
+  locale,
+}: {
+  value: number;
+  decimals: number;
+  locale: Locale;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(value);
 
@@ -38,5 +47,12 @@ export function CountUp({ value, decimals }: { value: number; decimals: number }
     };
   }, [value]);
 
-  return <span ref={ref}>{shown.toFixed(decimals)}</span>;
+  return (
+    <span ref={ref}>
+      {shown.toLocaleString(locale, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      })}
+    </span>
+  );
 }

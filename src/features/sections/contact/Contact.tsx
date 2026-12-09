@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { profile } from "@/content/profile";
 import { liveSocials, socials } from "@/content/socials";
+import { useLocale, useUi } from "@/i18n/LocaleProvider";
 import { CONTACT_EVENT } from "@/lib/runtime";
 import { Keycap } from "@/ui/Keycap";
 import { SocialIcon } from "@/ui/SocialIcon";
@@ -10,6 +11,9 @@ import { SocialIcon } from "@/ui/SocialIcon";
 const linkedin = socials.find((s) => s.id === "linkedin")!.href;
 
 export function Contact() {
+  const locale = useLocale();
+  const me = profile[locale];
+  const t = useUi();
   useEffect(() => {
     // The 3D Enter key dispatches this from its click handler, so the popup is user-initiated.
     const onOpen = () => window.open(linkedin, "_blank", "noopener,noreferrer");
@@ -27,29 +31,27 @@ export function Contact() {
         <div id="obj-enter" className="h-[38vh] w-full max-w-xl" aria-hidden />
         <div data-reveal className="flex flex-col items-center">
           <p className="mb-4 font-mono text-[11px] tracking-[var(--tracking-label)] text-accent uppercase">
-            Contact
+            {t.contact.label}
           </p>
           <h2
             id="contact-title"
             className="text-gradient text-6xl font-semibold tracking-[-0.05em] sm:text-8xl"
           >
-            Let&apos;s build.
+            {t.contact.title}
           </h2>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
-            A role, a mission or a collaboration. Press the key, or write to me directly.
-          </p>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">{t.contact.body}</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
             <a href={linkedin} target="_blank" rel="noopener noreferrer" className="rc-button">
-              Start a conversation
+              {t.contact.cta}
               <Keycap size="sm" aria-hidden className="!text-fg">
                 ↵
               </Keycap>
             </a>
-            <a href={`mailto:${profile.email}`} className="rc-button-ghost">
-              {profile.email}
+            <a href={`mailto:${me.email}`} className="rc-button-ghost">
+              {me.email}
             </a>
           </div>
-          <ul aria-label="Socials" className="mt-8 flex gap-1 text-muted">
+          <ul aria-label={t.meta.socials} className="mt-8 flex gap-1 text-muted">
             {liveSocials.map((s) => (
               <li key={s.id}>
                 <a
@@ -67,10 +69,8 @@ export function Contact() {
         </div>
       </div>
       <p className="mt-24 flex flex-col items-center gap-1 text-center text-xs text-faint">
-        <span>{profile.location}</span>
-        <span>
-          Built with Next.js, React Three Fiber, Rapier &amp; GSAP. Every key is real code.
-        </span>
+        <span>{me.location}</span>
+        <span>{t.contact.builtWith}</span>
       </p>
     </section>
   );

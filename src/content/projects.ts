@@ -1,9 +1,11 @@
+import type { Localized } from "@/i18n/config";
+import { projectsFr } from "./projects.fr";
 import type { Project } from "./types";
 
 /** Size of the iPhone screenshots, in pixels. */
 const phoneScreen = { width: 603, height: 1311 };
 
-export const projects: Project[] = [
+const projectsEn: Project[] = [
   {
     slug: "zendegi-studio",
     name: "Zendegi.Studio",
@@ -690,7 +692,10 @@ export const projects: Project[] = [
   },
 ];
 
+/** Every project, same order and slugs in each locale. French copy lives in `projects.fr.ts`. */
+export const projects: Localized<Project[]> = { en: projectsEn, fr: projectsFr };
+
 /** Projects with a 3D object, shown on the landing page. */
-export const featuredProjects = projects.filter((p) => p.object);
+export const featuredProjects = (list: Project[]) => list.filter((p) => p.object);
 
 export const projectHref = (slug: string) => `/projects/${slug}`;

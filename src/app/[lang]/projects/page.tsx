@@ -1,28 +1,39 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { projectHref, projects } from "@/content/projects";
+import { ui } from "@/content/ui";
+import { hasLocale } from "@/i18n/config";
+import { LocaleLink as Link } from "@/i18n/LocaleLink";
+import { alternates, getLocale } from "@/i18n/server";
 import { SectionHeading } from "@/ui/SectionHeading";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description:
-    "Open-source tools, products and client work: design systems, developer tooling, education and frontend at scale.",
-  alternates: { canonical: "/projects" },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/projects">): Promise<Metadata> {
+  const { lang } = await params;
+  const locale = hasLocale(lang) ? lang : "en";
+  const t = ui[locale].projectsPage;
+  return {
+    title: t.title,
+    description: t.description,
+    alternates: alternates("/projects", locale),
+  };
+}
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const locale = await getLocale();
+  const t = ui[locale];
   return (
     <div className="relative z-20 mx-auto max-w-[1200px] px-4 pt-40 pb-24 sm:px-8">
       <SectionHeading
         as="h1"
-        label="Projects"
-        title="Everything I've built."
-        subtitle="Open-source tools, products and client work, each with its case study."
+        label={t.projectsPage.title}
+        title={t.projectsPage.heading}
+        subtitle={t.projectsPage.subtitle}
       />
 
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.map((p) => (
+        {projects[locale].map((p) => (
           <li key={p.slug} data-reveal>
             <Link
               href={projectHref(p.slug)}
@@ -52,7 +63,7 @@ export default function ProjectsPage() {
                 </p>
                 <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em]">{p.name}</h2>
                 <p className="mt-2 text-muted">{p.tagline}</p>
-                <ul aria-label="Stack" className="mt-auto flex flex-wrap gap-1.5 pt-6">
+                <ul aria-label={t.meta.stack} className="mt-auto flex flex-wrap gap-1.5 pt-6">
                   {p.stack.map((s) => (
                     <li
                       key={s}

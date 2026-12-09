@@ -1,12 +1,19 @@
 import { ImageResponse } from "next/og";
 import { profile } from "@/content/profile";
+import { LOCALES, hasLocale } from "@/i18n/config";
 
-export const alt = `${profile.name} — ${profile.role}`;
+export const alt = `${profile.en.name} — ${profile.en.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
 // TODO: swap for a render of the hero with the real portrait.
-export default function Image() {
+export default async function Image({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  const me = profile[hasLocale(lang) ? lang : "en"];
   return new ImageResponse(
     <div
       style={{
@@ -23,8 +30,8 @@ export default function Image() {
     >
       <div style={{ fontSize: 32, color: "#7c5cff", fontWeight: 600 }}>thibault.</div>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: 88, fontWeight: 700, letterSpacing: -4 }}>{profile.name}</div>
-        <div style={{ fontSize: 34, color: "#8a8f98", marginTop: 16 }}>{profile.tagline}</div>
+        <div style={{ fontSize: 88, fontWeight: 700, letterSpacing: -4 }}>{me.name}</div>
+        <div style={{ fontSize: 34, color: "#8a8f98", marginTop: 16 }}>{me.tagline}</div>
       </div>
     </div>,
     size,

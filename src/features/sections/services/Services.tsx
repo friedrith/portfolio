@@ -1,6 +1,8 @@
-import Link from "next/link";
 import { profile } from "@/content/profile";
-import { services } from "@/content/services";
+import { processSteps, services } from "@/content/services";
+import { ui } from "@/content/ui";
+import { LocaleLink as Link } from "@/i18n/LocaleLink";
+import { getLocale } from "@/i18n/server";
 import { GlowCard } from "@/ui/GlowCard";
 import { SectionHeading } from "@/ui/SectionHeading";
 import { ProcessTabs } from "./ProcessTabs";
@@ -12,25 +14,22 @@ const ICONS = [
   <path key="3" d="M4 19V9m6 10V5m6 14v-7m4 7H3" />,
 ];
 
-export function Services() {
+export async function Services() {
+  const locale = await getLocale();
+  const t = ui[locale].services;
   return (
     <section
       id="services"
       aria-labelledby="services-title"
       className="relative z-20 mx-auto max-w-[1200px] px-4 py-32 sm:px-8"
     >
-      <SectionHeading
-        id="services-title"
-        label="Work with me"
-        title="From first keystroke to shipped product."
-        subtitle="Freelance missions for teams who care about UX, performance and code that lasts."
-      >
-        <Link href={profile.booking} className="rc-button">
-          Book a call
+      <SectionHeading id="services-title" label={t.label} title={t.title} subtitle={t.subtitle}>
+        <Link href={profile[locale].booking} className="rc-button">
+          {t.bookCall}
         </Link>
       </SectionHeading>
       <ul className="grid gap-4 md:grid-cols-2">
-        {services.map((s, i) => (
+        {services[locale].map((s, i) => (
           <li key={s.title}>
             <GlowCard data-reveal className="h-full p-7">
               <span className="rc-icon text-accent" aria-hidden>
@@ -51,7 +50,7 @@ export function Services() {
           </li>
         ))}
       </ul>
-      <ProcessTabs />
+      <ProcessTabs steps={processSteps[locale]} label={t.process} />
     </section>
   );
 }

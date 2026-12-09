@@ -2,23 +2,22 @@ import { channels, featuredChannel } from "@/content/channels";
 import { GlowCard } from "@/ui/GlowCard";
 import { SectionHeading } from "@/ui/SectionHeading";
 import { SocialIcon } from "@/ui/SocialIcon";
+import { getLocale } from "@/i18n/server";
+import { ui } from "@/content/ui";
 
 const isLive = (href: string) => href.startsWith("http");
 
 /** Channels as a Raycast "store" grid, with the Dark Theme Tech channel featured. */
-export function Follow() {
+export async function Follow() {
+  const locale = await getLocale();
+  const t = ui[locale].follow;
   return (
     <section
       id="follow"
       aria-labelledby="follow-title"
       className="relative z-20 mx-auto max-w-[1200px] px-4 py-32 sm:px-8"
     >
-      <SectionHeading
-        id="follow-title"
-        label="Follow"
-        title="There's a channel for that."
-        subtitle="Code craft on Medium and Dev.to, open source on GitHub, and dark-theme tech on video."
-      />
+      <SectionHeading id="follow-title" label={t.label} title={t.title} subtitle={t.subtitle} />
       <div className="grid gap-4 lg:grid-cols-3">
         <div
           data-reveal
@@ -30,7 +29,7 @@ export function Follow() {
           />
           <div className="relative">
             <span className="rounded-md bg-accent-soft px-2 py-1 font-mono text-[10px] tracking-[var(--tracking-label)] text-fg uppercase">
-              Coming soon
+              {t.comingSoon}
             </span>
             <h3 className="mt-4 text-3xl font-semibold tracking-[-0.03em]">
               {isLive(featuredChannel.href) ? (
@@ -41,7 +40,7 @@ export function Follow() {
                 featuredChannel.name
               )}
             </h3>
-            <p className="mt-2 text-muted">{featuredChannel.description}</p>
+            <p className="mt-2 text-muted">{featuredChannel.description[locale]}</p>
             <p className="mt-6 font-mono text-xs text-faint">{featuredChannel.handle}</p>
           </div>
         </div>
@@ -55,7 +54,7 @@ export function Follow() {
                 <span className="min-w-0">
                   <span className="block font-medium">{c.name}</span>
                   <span className="block font-mono text-[11px] text-faint">{c.handle}</span>
-                  <span className="mt-2 block text-sm text-muted">{c.description}</span>
+                  <span className="mt-2 block text-sm text-muted">{c.description[locale]}</span>
                 </span>
               </>
             );

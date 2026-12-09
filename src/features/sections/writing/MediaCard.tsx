@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getUi } from "@/i18n/server";
 import { GlowCard } from "@/ui/GlowCard";
 
 const ICONS = {
@@ -15,7 +16,7 @@ const ICONS = {
 };
 
 /** A talk or an article: thumbnail, meta line and title, linking out when there's a URL. */
-export function MediaCard({
+export async function MediaCard({
   kind,
   title,
   meta,
@@ -28,6 +29,7 @@ export function MediaCard({
   href?: string;
   thumbnail?: string;
 }) {
+  const t = await getUi();
   const body = (
     <>
       <div className="grid-bg relative mb-6 grid aspect-video place-items-center overflow-hidden rounded-xl border border-line bg-surface">
@@ -65,7 +67,7 @@ export function MediaCard({
           className="flex h-full flex-col p-6"
         >
           {body}
-          <span className="sr-only"> (opens in a new tab)</span>
+          <span className="sr-only"> {t.meta.opensInNewTab}</span>
         </a>
       ) : (
         <div className="flex h-full flex-col p-6">{body}</div>
