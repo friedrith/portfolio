@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
-import { skills } from "@/content/skills";
+import { useMemo, useState } from "react";
 import type { Skill, SkillGroup } from "@/content/types";
+import { LocaleLink as Link } from "@/i18n/LocaleLink";
+import { useUi } from "@/i18n/LocaleProvider";
 
 const GROUP_COLOR: Record<SkillGroup, string> = {
   Frontend: "#a48bff",
@@ -12,14 +12,14 @@ const GROUP_COLOR: Record<SkillGroup, string> = {
   Community: "#8a8f98",
 };
 
-const byId = Object.fromEntries(skills.map((s) => [s.id, s]));
-
 /**
  * Skills as a constellation: each star is a skill, sized by depth. Hover
  * previews a star, click pins it, and its proofs link to the actual work.
  * Fully keyboard accessible (Tab + Enter).
  */
-export function SkillsMap({ compact = false }: { compact?: boolean }) {
+export function SkillsMap({ skills, compact = false }: { skills: Skill[]; compact?: boolean }) {
+  const t = useUi().skillsMap;
+  const byId = useMemo(() => Object.fromEntries(skills.map((s) => [s.id, s])), [skills]);
   const [pinnedId, setPinnedId] = useState(skills[0].id);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const activeId = previewId ?? pinnedId;
@@ -59,7 +59,7 @@ export function SkillsMap({ compact = false }: { compact?: boolean }) {
             )}
           </svg>
         </div>
-        <ul aria-label="Skills" className="absolute inset-[6%]">
+        <ul aria-label={t.list} className="absolute inset-[6%]">
           {skills.map((s) => (
             <Star
               key={s.id}
@@ -74,9 +74,7 @@ export function SkillsMap({ compact = false }: { compact?: boolean }) {
             />
           ))}
         </ul>
-        <p className="absolute bottom-3 left-4 text-[11px] text-faint">
-          Hover to preview · click to pin
-        </p>
+        <p className="absolute bottom-3 left-4 text-[11px] text-faint">{t.hint}</p>
       </div>
 
       <SkillPanel skill={active} pinned={active.id === pinnedId} />
@@ -97,6 +95,7 @@ function Star({
   onPreview: (id: string | null) => void;
   onPin: (id: string) => void;
 }) {
+  const t = useUi().skillsMap;
   const size = 6 + skill.level * 4;
   const color = GROUP_COLOR[skill.group];
   return (
@@ -112,7 +111,7 @@ function Star({
         onClick={() => onPin(skill.id)}
         className="group relative grid size-11 cursor-pointer place-items-center rounded-full"
         aria-pressed={pinned}
-        aria-label={`${skill.name}, level ${skill.level} of 3`}
+        aria-label={t.star(skill.name, skill.level)}
       >
         {pinned && (
           <span
@@ -145,19 +144,23 @@ function Star({
 }
 
 function SkillPanel({ skill, pinned }: { skill: Skill; pinned: boolean }) {
+  const t = useUi();
   return (
-    <aside aria-label={`${skill.name} details`} className="rc-window flex flex-col overflow-hidden">
+    <aside
+      aria-label={t.skillsMap.details(skill.name)}
+      className="rc-window flex flex-col overflow-hidden"
+    >
       <div className="rc-titlebar">
-        <span className="text-xs text-faint">{skill.group}</span>
+        <span className="text-xs text-faint">{t.skillsMap.groups[skill.group]}</span>
         {pinned && (
           <span className="ml-auto rounded-md bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] text-fg">
-            PINNED
+            {t.skillsMap.pinned}
           </span>
         )}
       </div>
       <div className="p-6">
         <h3 className="text-3xl font-semibold tracking-[-0.03em]">{skill.name}</h3>
-        <p className="sr-only">Level {skill.level} of 3</p>
+        <p className="sr-only">{t.meta.level(skill.level)}</p>
         <div className="mt-4 flex gap-1" aria-hidden>
           {[1, 2, 3].map((n) => (
             <span
@@ -167,7 +170,7 @@ function SkillPanel({ skill, pinned }: { skill: Skill; pinned: boolean }) {
           ))}
         </div>
         <h4 className="mt-8 mb-3 font-mono text-[11px] tracking-[var(--tracking-label)] text-muted uppercase">
-          Stack
+          {t.skillsMap.stack}
         </h4>
         <ul className="flex flex-wrap gap-1.5">
           {skill.stack.map((item) => (
@@ -180,7 +183,7 @@ function SkillPanel({ skill, pinned }: { skill: Skill; pinned: boolean }) {
           ))}
         </ul>
         <h4 className="mt-8 mb-2 font-mono text-[11px] tracking-[var(--tracking-label)] text-muted uppercase">
-          Proof
+          {t.skillsMap.proof}
         </h4>
         <ul className="-mx-2">
           {skill.proofs.map((p) => (

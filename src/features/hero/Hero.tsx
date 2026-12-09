@@ -31,14 +31,18 @@ export function Hero() {
         data-hero-ui
         className="pointer-events-none sticky top-0 z-20 -mt-[100vh] h-screen overflow-hidden"
       >
-        {/* Small name block, left. */}
-        <div className="absolute top-[58%] left-6 max-w-[24rem] sm:left-12">
-          <HeroPitch />
-        </div>
+        {/* Below lg, name and switch stack from the bottom so longer copy (French) never
+            overlaps; from lg, `contents` lets each sit at its own spot. */}
+        <div className="absolute inset-x-6 bottom-24 flex flex-col gap-6 sm:inset-x-12 lg:contents">
+          {/* Small name block, left. */}
+          <div className="max-w-[24rem] lg:absolute lg:top-[58%] lg:left-12">
+            <HeroPitch />
+          </div>
 
-        {/* The switch, set beside the head like gravity's tagline. */}
-        <div className="absolute bottom-24 left-6 sm:left-12 lg:bottom-auto lg:top-[44%] lg:left-[calc(50%+min(30vh,280px))]">
-          <AudienceSwitch />
+          {/* The switch, set beside the head like gravity's tagline. */}
+          <div className="lg:absolute lg:top-[44%] lg:right-12 lg:left-[calc(50%+min(30vh,280px))]">
+            <AudienceSwitch />
+          </div>
         </div>
 
         {/* Scroll cue: a dot running down a thin line that rises from the footer. */}

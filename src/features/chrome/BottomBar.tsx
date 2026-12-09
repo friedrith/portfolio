@@ -1,27 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { sectionNames } from "@/content/audiences";
 import { profile } from "@/content/profile";
 import { liveSocials } from "@/content/socials";
-import { sectionNames } from "@/content/audiences";
+import { useLocale, usePagePath, useUi } from "@/i18n/LocaleProvider";
 import { SocialIcon } from "@/ui/SocialIcon";
-
-const LABELS: Record<string, string> = {
-  hero: "drag to throw · scroll to fly",
-  ...sectionNames,
-};
 
 /**
  * Gravity-style footer line that stays on screen everywhere: © on the left,
  * the section you are in at the center, socials on the right.
  */
 export function BottomBar() {
-  const pathname = usePathname();
+  const locale = useLocale();
+  const t = useUi();
+  const pathname = usePagePath();
   const [current, setCurrent] = useState("hero");
+  const labels: Record<string, string> = { hero: t.bottomBar.hero, ...sectionNames[locale] };
 
   useEffect(() => {
-    const sections = Object.keys(LABELS)
+    const sections = ["hero", ...Object.keys(sectionNames[locale])]
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
     const io = new IntersectionObserver(
@@ -33,7 +31,7 @@ export function BottomBar() {
     );
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
-  }, [pathname]);
+  }, [pathname, locale]);
 
   // Visible at the very top and the very bottom of the page, hidden in between.
   const [hidden, setHidden] = useState(false);
@@ -52,7 +50,8 @@ export function BottomBar() {
     };
   }, [pathname]);
 
-  const label = pathname === "/" ? LABELS[current] : pathname.split("/")[1];
+  const page = pathname.split("/")[1] ?? "";
+  const label = pathname === "/" ? labels[current] : (t.bottomBar.pages[page] ?? page);
 
   return (
     <div
@@ -61,7 +60,7 @@ export function BottomBar() {
     >
       <div className="absolute inset-0 bg-gradient-to-t from-bg/90 to-transparent" />
       <div className="relative flex h-14 items-center justify-between gap-4 border-t border-white/[0.07] px-6 sm:px-12">
-        <span className="text-[11px] text-faint">© 2026 {profile.name}</span>
+        <span className="text-[11px] text-faint">© 2026 {profile[locale].name}</span>
         <span
           key={label}
           className="hidden animate-[fade-in_600ms_ease] text-[11px] tracking-[0.25em] text-faint uppercase md:block"
@@ -70,7 +69,7 @@ export function BottomBar() {
           {label}
         </span>
         <ul
-          aria-label="Socials"
+          aria-label={t.meta.socials}
           className="pointer-events-auto flex items-center gap-4 text-white/60"
         >
           {liveSocials.map((s, i) => (

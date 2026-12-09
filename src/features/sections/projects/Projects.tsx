@@ -1,5 +1,7 @@
-import Link from "next/link";
 import { featuredProjects, projectHref, projects } from "@/content/projects";
+import { ui } from "@/content/ui";
+import { LocaleLink as Link } from "@/i18n/LocaleLink";
+import { getLocale } from "@/i18n/server";
 import { AppWindow } from "@/ui/AppWindow";
 import { Keycap } from "@/ui/Keycap";
 import { SectionHeading } from "@/ui/SectionHeading";
@@ -9,7 +11,10 @@ import { SectionHeading } from "@/ui/SectionHeading";
  * into the project's object as it scrolls through the viewport. The copy sits
  * in a Raycast-style app window.
  */
-export function Projects() {
+export async function Projects() {
+  const locale = await getLocale();
+  const t = ui[locale];
+  const list = projects[locale];
   return (
     <section
       id="projects"
@@ -18,12 +23,12 @@ export function Projects() {
     >
       <SectionHeading
         id="projects-title"
-        label="Projects"
-        title="Code becomes product."
-        subtitle="Keep scrolling: every project starts as a handful of keystrokes and ends as something real."
+        label={t.projects.label}
+        title={t.projects.title}
+        subtitle={t.projects.subtitle}
       />
 
-      {featuredProjects.map((p, i) => (
+      {featuredProjects(list).map((p, i) => (
         <article
           key={p.slug}
           aria-labelledby={`project-${p.slug}`}
@@ -55,7 +60,7 @@ export function Projects() {
                   </div>
                 ))}
               </dl>
-              <ul aria-label="Stack" className="mt-6 flex flex-wrap gap-1.5">
+              <ul aria-label={t.meta.stack} className="mt-6 flex flex-wrap gap-1.5">
                 {p.stack.map((s) => (
                   <li
                     key={s}
@@ -76,16 +81,18 @@ export function Projects() {
                     rel="noopener noreferrer"
                     className="rc-button-ghost !h-8 !text-xs"
                   >
-                    Visit <span aria-hidden>↗</span>
-                    <span className="sr-only">{p.name} (opens in a new tab)</span>
+                    {t.projects.visit} <span aria-hidden>↗</span>
+                    <span className="sr-only">
+                      {p.name} {t.meta.opensInNewTab}
+                    </span>
                   </a>
                 )}
                 <Link
                   href={projectHref(p.slug)}
-                  aria-label={`Case study: ${p.name}`}
+                  aria-label={t.projects.caseStudyOf(p.name)}
                   className="rc-button !h-8 !text-xs"
                 >
-                  Case study
+                  {t.projects.caseStudy}
                   <Keycap size="sm" aria-hidden className="!text-fg">
                     ↵
                   </Keycap>
@@ -99,7 +106,7 @@ export function Projects() {
 
       <div data-reveal className="flex justify-center pb-8">
         <Link href="/projects" className="rc-button-ghost">
-          All {projects.length} projects <span aria-hidden>→</span>
+          {t.projects.all(list.length)} <span aria-hidden>→</span>
         </Link>
       </div>
     </section>

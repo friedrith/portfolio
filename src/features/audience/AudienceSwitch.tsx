@@ -1,9 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AUDIENCES, audiences } from "@/content/audiences";
+import { localizeHref } from "@/i18n/config";
+import { LocaleLink as Link } from "@/i18n/LocaleLink";
+import { useLocale, useUi } from "@/i18n/LocaleProvider";
 import { audienceHref, setAudience } from "./audience-store";
 import { useAudience } from "./AudienceProvider";
 
@@ -24,6 +26,8 @@ function isTyping() {
 export function AudienceSwitch() {
   const router = useRouter();
   const audience = useAudience();
+  const locale = useLocale();
+  const t = useUi();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -33,18 +37,18 @@ export function AudienceSwitch() {
       const next = AUDIENCES[["1", "2", "3"].indexOf(e.key)];
       if (!next) return;
       setAudience(next);
-      router.push(audienceHref(next), { scroll: false });
+      router.push(localizeHref(audienceHref(next), locale), { scroll: false });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, locale]);
 
   return (
     <nav aria-labelledby="audience-label" className="pointer-events-auto">
       <p id="audience-label" className="mb-2 text-base text-faint">
-        what brings you here?
+        {t.hero.audienceQuestion}
       </p>
-      <ul className="flex items-center gap-2 text-lg font-medium sm:text-xl">
+      <ul className="flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-medium sm:text-xl">
         {AUDIENCES.map((a, i) => (
           <li key={a} className="flex items-center gap-2">
             {i > 0 && (
@@ -58,12 +62,12 @@ export function AudienceSwitch() {
               onClick={() => setAudience(a)}
               aria-current={a === audience ? "page" : undefined}
               aria-keyshortcuts={String(i + 1)}
-              title={`${audiences[a].description} (${i + 1})`}
+              title={`${audiences[locale][a].description} (${i + 1})`}
               className={`transition-colors ${
                 a === audience ? "text-accent" : "text-white/55 hover:text-white"
               }`}
             >
-              {audiences[a].short}
+              {audiences[locale][a].short}
             </Link>
           </li>
         ))}

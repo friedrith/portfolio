@@ -1,37 +1,43 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SKILL_GROUPS, skills } from "@/content/skills";
+import { ui } from "@/content/ui";
 import { SkillsMap } from "@/features/skills-map/SkillsMap";
+import { hasLocale } from "@/i18n/config";
+import { LocaleLink as Link } from "@/i18n/LocaleLink";
+import { alternates, getLocale } from "@/i18n/server";
 import { SectionHeading } from "@/ui/SectionHeading";
 
-export const metadata: Metadata = {
-  title: "Skills",
-  description:
-    "Frontend, craft, product and community skills, each backed by a project, article or talk.",
-  alternates: { canonical: "/skills" },
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/skills">): Promise<Metadata> {
+  const { lang } = await params;
+  const locale = hasLocale(lang) ? lang : "en";
+  const t = ui[locale].skillsPage;
+  return { title: t.title, description: t.description, alternates: alternates("/skills", locale) };
+}
 
-export default function SkillsPage() {
+export default async function SkillsPage() {
+  const locale = await getLocale();
+  const t = ui[locale];
+  const list = skills[locale];
   return (
     <div className="relative z-20 mx-auto max-w-[1400px] px-4 pt-40 pb-24 sm:px-8">
       <SectionHeading
         as="h1"
-        label="Skills"
-        title="Every star is backed by proof."
-        subtitle="Hover or tab through the constellation, click a star to pin it, then follow its proof to the work."
+        label={t.skillsPage.title}
+        title={t.skillsPage.heading}
+        subtitle={t.skillsPage.subtitle}
       />
-      <SkillsMap />
+      <SkillsMap skills={list} />
 
       {/* Plain list: the scannable fallback, with every proof as a link. */}
-      <h2 className="mt-24 text-2xl font-semibold tracking-tight">All skills</h2>
+      <h2 className="mt-24 text-2xl font-semibold tracking-tight">{t.skillsPage.all}</h2>
       <div className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
         {SKILL_GROUPS.map((g) => (
           <section key={g} aria-labelledby={`group-${g}`}>
             <h3 id={`group-${g}`} className="font-mono text-xs tracking-wider text-muted uppercase">
-              {g}
+              {t.skillsMap.groups[g]}
             </h3>
             <ul className="mt-4 space-y-5 border-t border-line pt-4">
-              {skills
+              {list
                 .filter((s) => s.group === g)
                 .map((s) => (
                   <li key={s.id}>
@@ -40,7 +46,7 @@ export default function SkillsPage() {
                       <span className="font-mono text-xs text-accent" aria-hidden>
                         {"●".repeat(s.level)}
                       </span>
-                      <span className="sr-only">level {s.level} of 3</span>
+                      <span className="sr-only">{t.meta.level(s.level)}</span>
                     </p>
                     <p className="mt-1 text-xs text-faint">{s.stack.join(" · ")}</p>
                     <ul className="mt-1.5 space-y-1 text-xs text-muted">
