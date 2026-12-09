@@ -39,6 +39,22 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       title: "Problem",
       body: <p className="text-xl leading-relaxed text-fg/90">{project.problem}</p>,
     },
+    ...(project.motivation
+      ? [
+          {
+            title: "Why",
+            body: (
+              <div className="grid gap-5">
+                {project.motivation.map((p) => (
+                  <p key={p} className="text-lg leading-relaxed text-muted">
+                    {p}
+                  </p>
+                ))}
+              </div>
+            ),
+          },
+        ]
+      : []),
     ...(project.ux ? [{ title: "UX design", body: <UxDesignChapter ux={project.ux} /> }] : []),
     {
       title: "Approach",
@@ -53,6 +69,68 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         </ul>
       ),
     },
+    ...(project.screens
+      ? [
+          {
+            title: "Screens",
+            body: (
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6">
+                {project.screens.map((s) => (
+                  <li key={s.src}>
+                    <figure>
+                      <Image
+                        src={s.src}
+                        alt={s.alt}
+                        width={s.width}
+                        height={s.height}
+                        sizes="(min-width: 768px) 270px, 50vw"
+                        className="h-auto w-full rounded-2xl border border-line bg-surface"
+                      />
+                      <figcaption className="mt-3 text-sm leading-snug text-muted">
+                        {s.caption}
+                      </figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]
+      : []),
+    ...(project.build
+      ? [
+          {
+            title: "How it's built",
+            body: (
+              <ul className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+                {project.build.map((b) => (
+                  <li key={b.title} className="bg-bg p-6 sm:p-8">
+                    <h3 className="text-lg font-semibold tracking-tight">{b.title}</h3>
+                    <p className="mt-2 leading-relaxed text-muted">{b.body}</p>
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]
+      : []),
+    ...(project.benefits
+      ? [
+          {
+            title: "For a similar product",
+            body: (
+              <ul className="grid gap-8">
+                {project.benefits.map((b) => (
+                  <li key={b.title}>
+                    <h3 className="text-xl font-semibold tracking-tight">{b.title}</h3>
+                    <p className="mt-2 text-lg leading-relaxed text-muted">{b.body}</p>
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]
+      : []),
     {
       title: "Results",
       body: (
