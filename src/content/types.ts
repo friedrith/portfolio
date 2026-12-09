@@ -54,6 +54,8 @@ export type Project = {
   screens?: { src: string; alt: string; caption: string; width: number; height: number }[];
   /** How it was built: architecture, technical choices and their reasons. */
   build?: { title: string; body: string }[];
+  /** What a client gets if they want a similar product, in their terms rather than the stack's. */
+  benefits?: { title: string; body: string }[];
   results: { value: string; label: string }[];
   stack: string[];
 };

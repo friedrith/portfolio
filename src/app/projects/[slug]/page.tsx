@@ -114,6 +114,23 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           },
         ]
       : []),
+    ...(project.benefits
+      ? [
+          {
+            title: "For a similar product",
+            body: (
+              <ul className="grid gap-8">
+                {project.benefits.map((b) => (
+                  <li key={b.title}>
+                    <h3 className="text-xl font-semibold tracking-tight">{b.title}</h3>
+                    <p className="mt-2 text-lg leading-relaxed text-muted">{b.body}</p>
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]
+      : []),
     {
       title: "Results",
       body: (

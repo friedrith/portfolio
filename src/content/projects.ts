@@ -320,27 +320,45 @@ export const projects: Project[] = [
     build: [
       {
         title: "One server for Claude and the app",
-        body: "A Next.js app on Vercel serves the MCP server, the sign-in, the sync API and the assistant from one deployment and one Postgres database on Neon. The MCP server uses the official TypeScript SDK over stateless Streamable HTTP, a fresh server per request, which fits serverless functions. Claude and the iPhone sign in through the same OAuth 2.1 provider built on Better Auth, with one-time email codes and PKCE, so both are checked the same way.",
+        body: "A Next.js app on Vercel serves the MCP server, the sign-in, the sync API and the in-app assistant from one deployment and one Postgres database on Neon. Claude and the iPhone sign in through the same OAuth 2.1 provider, and the assistant calls the same tools through the Claude API, so the key never ships in the app.",
       },
       {
         title: "Business rules in one place",
-        body: "The domain lives in plain TypeScript entities validated with Zod: scaling a recipe, merging two lines of flour into one. Every vendor (Anthropic, Neon, Resend, Apple Wallet signing, S3, Google Calendar, TMDB, the ECB exchange rates) sits behind a port in a hexagonal architecture, tested against a shared contract suite, with the boundaries enforced in CI. The database is tested on an in-memory Postgres with the real migrations, and the MCP server with the official MCP client, so nothing is mocked.",
+        body: "Rules like scaling a recipe live in plain TypeScript entities validated with Zod. Every vendor sits behind a port in a hexagonal architecture, tested against a shared contract suite on a real Postgres and the real MCP client, with nothing mocked.",
       },
       {
         title: "Offline sync without a sync engine",
-        body: "The app applies each change locally and adds it to an outbox as a domain mutation (“check this grocery item”). The server replays the outbox in order through the same code as the MCP tools, ignores retries by their ID, maps the IDs of records created offline, and answers with a snapshot of the user's data. What you see is the last snapshot plus the waiting changes, a pure function covered by tests. One person's recipes and cards stay small, so a full snapshot costs little and removes a whole class of drift bugs.",
+        body: "The app queues each change as a domain mutation. The server replays the queue through the same code as the MCP tools, ignores retries and answers with a snapshot. What you see is that snapshot plus the changes still waiting.",
       },
       {
         title: "Native SwiftUI, no third-party code",
-        body: "The iPhone app only uses Apple frameworks: the camera and Vision to scan cards, boarding passes and receipts, Speech for dictation, ActivityKit for timers in the Dynamic Island, App Intents for Siri and Shortcuts. Everything that is not UI lives in a Swift package tested without a simulator, and the Xcode project is generated from a short YAML file so it never conflicts. Every merge that touches the app goes to TestFlight from GitHub Actions.",
+        body: "Apple frameworks only, for scanning, voice, Live Activities and Siri. The logic lives in a Swift package tested without a simulator, and every merge that touches the app ships to TestFlight from GitHub Actions.",
+      },
+    ],
+    benefits: [
+      {
+        title: "Native on each platform",
+        body: "Built with the operating system's own tools, SwiftUI on iPhone and Kotlin with Jetpack Compose on Android, the app follows each platform's standards: navigation, text size, dark mode, accessibility. It feels familiar from the first tap, stays fast, and gets the Lock Screen, Siri, widgets and Apple or Google Wallet as soon as they ship.",
       },
       {
-        title: "Claude in the app, through the server",
-        body: "The assistant runs on the Claude Messages API with a streaming tool loop on the server, using exactly the tools of the MCP server bound to the signed-in user: one tool list for Claude on the web and in the app, and the API key never ships in the app. Each tool call is validated against its schema before it runs, the stable instructions are cached, and the loop stops after 12 turns.",
+        title: "Works without network",
+        body: "Every change is saved on the phone first and sent when the connection comes back, so nothing is lost in a basement, on a plane or on a building site. Fits field teams, shops and travel.",
       },
       {
-        title: "Private where it matters",
-        body: "Timers, voice, receipt reading, birthdays and the reminders near a shop run on the phone, so audio, photos, contacts and location never leave it. Smart actions read the location and the calendar only at the moment they run. The server keeps what has to be shared between Claude and the app, nothing more, and accounts are invitation only.",
+        title: "Your product inside Claude",
+        body: "The same server is a Claude Connector: your customers use your product from the conversations they already have, and an assistant inside your app comes almost for free, with one list of actions for both.",
+      },
+      {
+        title: "Built to change",
+        body: "Business rules are separate from the vendors, so switching the email, payment or AI provider is a contained change instead of a rewrite. Every choice is written down, so your team can take the code over.",
+      },
+      {
+        title: "Private by design",
+        body: "What can stay on the phone stays on it: location, contacts, photos and voice. Less personal data on the server means less risk and smoother privacy and App Store reviews.",
+      },
+      {
+        title: "Something in your hands every week",
+        body: "The first iPhone build reached TestFlight 4 weeks after the first commit, and every change since lands on the phone the same day, so you test the real app all along instead of waiting for a launch.",
       },
     ],
     // TODO: replace with usage numbers (users, recipes saved, Claude tool calls).
