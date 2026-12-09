@@ -1,5 +1,8 @@
 import type { Project } from "./types";
 
+/** Size of the iPhone screenshots, in pixels. */
+const phoneScreen = { width: 603, height: 1311 };
+
 export const projects: Project[] = [
   {
     slug: "zendegi-studio",
@@ -215,7 +218,7 @@ export const projects: Project[] = [
     name: "Life Productivity",
     tagline: "Every chore in one app, and in your Claude.",
     summary:
-      "Recipes, groceries, meal plans, to-dos, wallet cards, trips and a journal in one offline-first iPhone app, also served as a Claude Connector so every conversation can read and change them.",
+      "Recipes, groceries, meal plans, to-dos, wallet cards and trips in one offline-first iPhone app, also served as a Claude Connector so every conversation can read and change them.",
     role: "Creator · Side project",
     year: "2026 —",
     url: "https://life-productivity.interaction-dynamics.io",
@@ -226,41 +229,142 @@ export const projects: Project[] = [
     },
     problem:
       "Recipes live in one app, the grocery list in another, loyalty cards in a drawer and trip budgets in a spreadsheet. None of them sort anything for you, and none of them can be reached from Claude, where more and more of the planning already happens.",
+    // TODO: confirm the motivation in your own words.
+    motivation: [
+      "I already planned the week's meals and my trips in conversations with Claude, then copied the result by hand into four other apps. So the first version, in November 2026, was not an app at all: a remote MCP server that gave Claude a recipe book and a grocery list it could read and change, from the phone, the desktop or Claude Code.",
+      "Using it every day showed the limit. At the shop there is no time for a conversation, the basement has no network, and a boarding pass has to open in one tap at the gate. In December the same server got a native iPhone app that works offline, and Claude became one way in among others instead of the only one.",
+      "It is also where I test an AI-first way of building a product alone: agents write most changes with Claude Code in small pull requests, every non-trivial choice is written down as a decision record before the code, and before every push a check compares the change with the closest existing code, feature and screen, and asks me about any difference.",
+    ],
     approach: [
       {
         title: "A Claude Connector first",
-        body: "The Next.js app serves a remote MCP server with OAuth through Better Auth. Claude on the web, desktop, mobile or in Claude Code can save a recipe, plan the week or log a trip expense, and recipes show up as MCP Apps widgets inside the conversation.",
+        body: "Claude on the web, desktop, mobile or in Claude Code can save a recipe from a link, plan the week, fill the grocery list for 4 people minus what you already have, or log a trip expense. Recipes show up as interactive cards inside the conversation, where you scale the servings and send the ingredients to the list without typing another message.",
       },
       {
         title: "Offline-first iPhone app",
-        body: "A SwiftUI app saves every change on the phone and queues it until the server confirms, so the grocery list works in a basement shop and the boarding pass works in airplane mode. An in-app assistant runs on the Claude API, by voice, with conversations kept on the device.",
+        body: "Every change shows at once, is saved on the phone and waits in a queue until the server confirms it, so the grocery list works in a basement shop and the boarding pass works in airplane mode. A small pill says how many changes are still waiting.",
       },
       {
         title: "It does the sorting",
-        body: "Groceries follow the aisle order of the shop you are in, learned from the order you tick them off. A recipe becomes a scaled shopping list in one tap, and cooking mode turns “simmer 20 minutes” into a timer on the Lock Screen and in the Dynamic Island.",
+        body: "Groceries follow the aisle order of the shop you are in, learned from the order you tick them off. A recipe becomes a scaled shopping list in one tap, and cooking mode shows each step in large type with only the quantities it needs, and turns “simmer 20 minutes” into a timer on the Lock Screen and in the Dynamic Island.",
       },
       {
         title: "On the Lock Screen when you need it",
-        body: "Scanning a boarding pass fills in the flight from its barcode. Cards go to Apple Wallet as passes signed by the server, with a reminder before boarding and when you walk into the shop.",
+        body: "Scanning a boarding pass fills in the flight from its barcode. Cards go to Apple Wallet as passes signed by the server, with a reminder before boarding and when you walk into the shop. Siri and Spotlight know every card by name.",
+      },
+      {
+        title: "One button for what you need now",
+        body: "Smart actions are rules you write once: at the supermarket open the grocery list and the loyalty card, on the day of a flight open the boarding pass. One shortcut, on the Action button, checks the rules on the phone and opens the right page.",
+      },
+      {
+        title: "An assistant you can talk to",
+        body: "The Assistant tab answers by voice and can change everything the app holds, with the same tools as Claude on the web. It can also show buttons that open the right page, and it suggests birthdays to save in Contacts.",
+      },
+    ],
+    screens: [
+      {
+        src: "/assets/projects/life-productivity/recipes.webp",
+        alt: "The recipe book with a search field, course filters and a chickpea and spinach curry card.",
+        caption: "Recipe book, filtered by course",
+        ...phoneScreen,
+      },
+      {
+        src: "/assets/projects/life-productivity/recipe.webp",
+        alt: "A recipe with a servings stepper set to 4, a Start cooking button, its ingredients and buttons to plan it or add it to the grocery list.",
+        caption: "Quantities scale with servings",
+        ...phoneScreen,
+      },
+      {
+        src: "/assets/projects/life-productivity/cooking.webp",
+        alt: "Cooking mode on step 3 of 4, with the chickpeas and coconut milk it needs and a Start 15 min timer button.",
+        caption: "Cooking mode, step by step with timers",
+        ...phoneScreen,
+      },
+      {
+        src: "/assets/projects/life-productivity/mealplan.webp",
+        alt: "The meal plan for the week of December 7, with lunches and dinners on each day.",
+        caption: "Meal plan, mirrored to Google Calendar",
+        ...phoneScreen,
+      },
+      {
+        src: "/assets/projects/life-productivity/groceries.webp",
+        alt: "The grocery list sorted by aisle: fruit and vegetables, bakery, dairy and eggs, each item with its quantity and the recipe it comes from.",
+        caption: "Groceries in the shop's aisle order",
+        ...phoneScreen,
+      },
+      {
+        src: "/assets/projects/life-productivity/tasks.webp",
+        alt: "The Tasks tab with the grocery list, a general to-do list and a Home list.",
+        caption: "Groceries and to-do lists together",
+        ...phoneScreen,
+      },
+      {
+        src: "/assets/projects/life-productivity/wallet.webp",
+        alt: "The wallet with a boarding pass and three loyalty cards in a stack.",
+        caption: "Loyalty cards and boarding passes",
+        ...phoneScreen,
+      },
+      {
+        src: "/assets/projects/life-productivity/boarding.webp",
+        alt: "A boarding pass from New York JFK to Paris CDG with the gate, the seat, its QR code and an Add to Apple Wallet button.",
+        caption: "Boarding pass, ready for Apple Wallet",
+        ...phoneScreen,
+      },
+      {
+        src: "/assets/projects/life-productivity/travel.webp",
+        alt: "A trip to New York with its budget spent so far and a US dollar to euro converter.",
+        caption: "Trip budget and offline converter",
+        ...phoneScreen,
+      },
+    ],
+    build: [
+      {
+        title: "One server for Claude and the app",
+        body: "A Next.js app on Vercel serves the MCP server, the sign-in, the sync API and the assistant from one deployment and one Postgres database on Neon. The MCP server uses the official TypeScript SDK over stateless Streamable HTTP, a fresh server per request, which fits serverless functions. Claude and the iPhone sign in through the same OAuth 2.1 provider built on Better Auth, with one-time email codes and PKCE, so both are checked the same way.",
+      },
+      {
+        title: "Business rules in one place",
+        body: "The domain lives in plain TypeScript entities validated with Zod: scaling a recipe, merging two lines of flour into one. Every vendor (Anthropic, Neon, Resend, Apple Wallet signing, S3, Google Calendar, TMDB, the ECB exchange rates) sits behind a port in a hexagonal architecture, tested against a shared contract suite, with the boundaries enforced in CI. The database is tested on an in-memory Postgres with the real migrations, and the MCP server with the official MCP client, so nothing is mocked.",
+      },
+      {
+        title: "Offline sync without a sync engine",
+        body: "The app applies each change locally and adds it to an outbox as a domain mutation (“check this grocery item”). The server replays the outbox in order through the same code as the MCP tools, ignores retries by their ID, maps the IDs of records created offline, and answers with a snapshot of the user's data. What you see is the last snapshot plus the waiting changes, a pure function covered by tests. One person's recipes and cards stay small, so a full snapshot costs little and removes a whole class of drift bugs.",
+      },
+      {
+        title: "Native SwiftUI, no third-party code",
+        body: "The iPhone app only uses Apple frameworks: the camera and Vision to scan cards, boarding passes and receipts, Speech for dictation, ActivityKit for timers in the Dynamic Island, App Intents for Siri and Shortcuts. Everything that is not UI lives in a Swift package tested without a simulator, and the Xcode project is generated from a short YAML file so it never conflicts. Every merge that touches the app goes to TestFlight from GitHub Actions.",
+      },
+      {
+        title: "Claude in the app, through the server",
+        body: "The assistant runs on the Claude Messages API with a streaming tool loop on the server, using exactly the tools of the MCP server bound to the signed-in user: one tool list for Claude on the web and in the app, and the API key never ships in the app. Each tool call is validated against its schema before it runs, the stable instructions are cached, and the loop stops after 12 turns.",
+      },
+      {
+        title: "Private where it matters",
+        body: "Timers, voice, receipt reading, birthdays and the reminders near a shop run on the phone, so audio, photos, contacts and location never leave it. Smart actions read the location and the calendar only at the moment they run. The server keeps what has to be shared between Claude and the app, nothing more, and accounts are invitation only.",
       },
     ],
     // TODO: replace with usage numbers (users, recipes saved, Claude tool calls).
     results: [
-      { value: "51", label: "tools Claude can call through the Connector" },
+      { value: "47", label: "tools Claude can call through the Connector" },
       { value: "4 weeks", label: "from first commit to the iPhone app on TestFlight" },
-      { value: "72", label: "decision records behind the architecture" },
+      { value: "78", label: "decision records behind the architecture" },
     ],
     stack: [
       "Swift",
       "SwiftUI",
+      "ActivityKit",
+      "App Intents",
       "Next.js",
       "TypeScript",
       "MCP",
+      "MCP Apps",
       "Claude API",
       "Better Auth",
+      "Zod",
       "Drizzle",
       "Neon",
       "Vercel",
+      "GitHub Actions",
     ],
   },
   {

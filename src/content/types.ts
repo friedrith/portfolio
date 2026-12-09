@@ -45,9 +45,15 @@ export type Project = {
   /** One-line hint under the project window, describing what the 3D object does. */
   hint?: string;
   problem: string;
+  /** Why the project exists and how it got where it is, one paragraph per item. */
+  motivation?: string[];
   /** UX design work: users, methodology and principles. */
   ux?: UxDesign;
   approach: { title: string; body: string }[];
+  /** Product screenshots under /public/assets/projects/{slug}/, shown as a grid of phone screens. */
+  screens?: { src: string; alt: string; caption: string; width: number; height: number }[];
+  /** How it was built: architecture, technical choices and their reasons. */
+  build?: { title: string; body: string }[];
   results: { value: string; label: string }[];
   stack: string[];
 };
