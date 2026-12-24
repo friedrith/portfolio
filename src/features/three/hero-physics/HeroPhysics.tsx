@@ -22,11 +22,7 @@ import { worldViewport, CONTENT_DEPTH } from "@/features/three/stage/anchor";
 import { PORTRAIT_ID, PORTRAIT_VIEWBOX, silhouette } from "@/lib/portrait";
 import { runtime } from "@/lib/runtime";
 
-type Item =
-  | { kind: "key"; label: string; width?: number; variant: KeycapVariant }
-  | { kind: "atom" }
-  | { kind: "ts" }
-  | { kind: "pen" };
+type Item = { kind: "key"; label: string; width?: number; variant: KeycapVariant } | { kind: "ts" };
 
 const ITEMS: Item[] = [
   { kind: "key", label: "T", variant: "dark" },
@@ -36,9 +32,7 @@ const ITEMS: Item[] = [
   { kind: "key", label: "{ }", variant: "titanium" },
   { kind: "key", label: "</>", variant: "dark" },
   { kind: "key", label: "Enter", width: 2.25, variant: "accent" },
-  { kind: "atom" },
   { kind: "ts" },
-  { kind: "pen" },
   { kind: "key", label: "⇧", width: 1.5, variant: "dark" },
   { kind: "key", label: "UX", variant: "titanium" },
   { kind: "key", label: "Esc", variant: "dark" },
@@ -56,9 +50,7 @@ const HOMES: [number, number, number][] = [
   [-0.42, -0.3, 0.6],
   [0.42, -0.1, -0.4],
   [-0.26, -0.33, 1],
-  [0.42, 0.12, 0.8],
   [-0.02, 0.38, 0.2],
-  [0.4, 0.38, -0.8],
   [0.34, -0.3, 0.6],
   [-0.22, 0.04, -0.2],
   [0.2, -0.3, -0.4],
@@ -156,7 +148,7 @@ function Items({ width, height }: { width: number; height: number }) {
 
   // Smaller and fewer objects on narrow screens.
   const itemScale = THREE.MathUtils.clamp(width / 11, 0.5, 1);
-  const items = width < 6 ? ITEMS.slice(0, 9) : ITEMS;
+  const items = width < 6 ? ITEMS.slice(0, 8) : ITEMS;
 
   const homes = useMemo(
     () => HOMES.map(([fx, fy, z]) => new THREE.Vector3(fx * width, fy * height, z)),
@@ -238,7 +230,7 @@ function Items({ width, height }: { width: number; height: number }) {
             }}
             position={start}
             rotation={[Math.sin(i * 1.7) * 0.4, Math.cos(i * 2.3) * 0.4, Math.sin(i * 3.1) * 0.5]}
-            colliders={item.kind === "atom" ? "ball" : "cuboid"}
+            colliders="cuboid"
             linearDamping={1.4}
             angularDamping={0.8}
             restitution={0.6}
@@ -267,12 +259,8 @@ function ItemMesh({ item }: { item: Item }) {
   switch (item.kind) {
     case "key":
       return <Keycap label={item.label} width={item.width} variant={item.variant} />;
-    case "atom":
-      return <Atom />;
     case "ts":
       return <TsCube />;
-    case "pen":
-      return <Pen />;
   }
 }
 
@@ -305,27 +293,6 @@ export function Keycap({
   );
 }
 
-function Atom() {
-  const ref = useRef<THREE.Group>(null);
-  useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.z += dt * 0.6;
-  });
-  return (
-    <group ref={ref} scale={0.75}>
-      {[0, Math.PI / 3, -Math.PI / 3].map((r) => (
-        <mesh key={r} rotation={[Math.PI / 2.4, 0, r]}>
-          <torusGeometry args={[0.62, 0.035, 16, 96]} />
-          <meshStandardMaterial color="#9fe8ff" emissive="#61dafb" emissiveIntensity={0.9} />
-        </mesh>
-      ))}
-      <mesh>
-        <sphereGeometry args={[0.14, 32, 32]} />
-        <meshStandardMaterial color="#61dafb" emissive="#61dafb" emissiveIntensity={1.4} />
-      </mesh>
-    </group>
-  );
-}
-
 function TsCube() {
   const texture = keycapLabel("TS", "#ffffff");
   return (
@@ -336,25 +303,6 @@ function TsCube() {
       <mesh position={[0.12, -0.14, 0.501]}>
         <planeGeometry args={[0.7, 0.7]} />
         <meshBasicMaterial map={texture} transparent toneMapped={false} />
-      </mesh>
-    </group>
-  );
-}
-
-function Pen() {
-  return (
-    <group rotation={[0, 0, Math.PI / 3]}>
-      <mesh>
-        <cylinderGeometry args={[0.07, 0.07, 1.6, 32]} />
-        <meshPhysicalMaterial color="#c9ccd2" metalness={1} roughness={0.25} />
-      </mesh>
-      <mesh position={[0, -0.92, 0]} rotation={[Math.PI, 0, 0]}>
-        <coneGeometry args={[0.07, 0.24, 32]} />
-        <meshPhysicalMaterial color="#8e9299" metalness={1} roughness={0.3} />
-      </mesh>
-      <mesh position={[0.08, 0.45, 0]}>
-        <boxGeometry args={[0.03, 0.5, 0.05]} />
-        <meshPhysicalMaterial color="#c9ccd2" metalness={1} roughness={0.25} />
       </mesh>
     </group>
   );
