@@ -32,7 +32,12 @@ export async function MediaCard({
   const t = await getUi();
   const body = (
     <>
-      <div className="grid-bg relative mb-6 grid aspect-video place-items-center overflow-hidden rounded-xl border border-line bg-surface">
+      {/* `grid-bg` fades its edges with a mask, so it only suits the empty placeholder. */}
+      <div
+        className={`relative mb-6 grid aspect-video place-items-center overflow-hidden rounded-xl border border-line bg-surface ${
+          thumbnail ? "" : "grid-bg"
+        }`}
+      >
         {thumbnail && (
           <Image
             src={thumbnail}
@@ -43,7 +48,9 @@ export async function MediaCard({
           />
         )}
         <span
-          className="relative grid size-11 place-items-center rounded-full bg-white/10 backdrop-blur"
+          className={`grid place-items-center rounded-full backdrop-blur ${
+            thumbnail ? "absolute right-2 bottom-2 size-8 bg-bg/70" : "relative size-11 bg-white/10"
+          }`}
           aria-hidden
         >
           <svg viewBox="0 0 24 24" className={`size-4 text-fg ${kind === "talk" ? "ml-0.5" : ""}`}>

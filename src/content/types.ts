@@ -84,6 +84,8 @@ export type Article = {
   href: string;
   /** Shown on the landing page; every article is listed on /blog. */
   featured?: boolean;
+  /** Path under /public, e.g. "/assets/articles/code-review.webp". */
+  thumbnail?: string;
 };
 
 export type Talk = {
@@ -91,6 +93,6 @@ export type Talk = {
   event: string;
   year?: number;
   href?: string;
-  /** Path under /public, e.g. "/assets/talks/confoo-2026.jpg". */
+  /** Path under /public, e.g. "/assets/talks/solid-react-confoo-2025.webp". */
   thumbnail?: string;
 };
