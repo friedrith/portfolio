@@ -97,8 +97,8 @@ One accent, everything else is neutral. The accent is a token so it can be swapp
 - Audience switch as one line of text, `hire · freelance · learn` (lowercase, active word in the
   accent, others dimmed, "what brings you here?" above). Beside the head from `lg`; bottom-left
   below that so it never widens the page.
-- Throwable 3D keycaps (`T F ⌘ K {} </> Enter ⇧ UX Esc =>`, a React atom, a TypeScript cube, a
-  pen) with Rapier physics, colliding with the silhouette and resting away from the text.
+- Throwable 3D keycaps (`T F ⌘ K {} </> Enter ⇧ UX Esc =>`, a TypeScript cube) with Rapier
+  physics, colliding with the silhouette and resting away from the text.
 - First scroll: the camera flies through the keys while the name blurs away.
 
 ## Three audiences
