@@ -54,6 +54,7 @@ export default async function BlogPage() {
                 title={a.title}
                 meta={`${a.series} · ${a.year}`}
                 href={a.href}
+                thumbnail={a.thumbnail}
               />
             </li>
           ))}

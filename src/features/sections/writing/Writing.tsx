@@ -40,6 +40,7 @@ export async function Writing() {
                 title={a.title}
                 meta={`${a.series} · ${a.year}`}
                 href={a.href}
+                thumbnail={a.thumbnail}
               />
             </li>
           ))}
